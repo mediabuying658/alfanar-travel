@@ -25,7 +25,7 @@ const runtime = {
   whatsappNumber: (cfg.contact.whatsappNumber || '').replace(/\D/g, ''),
   whatsappDisplay: cfg.contact.whatsappDisplay || '',
   leadEndpoint: preview ? '' : cfg.integrations.leadEndpoint,
-  gtmContainerId: preview ? '' : cfg.integrations.gtmContainerId,
+  gtmContainerId: cfg.integrations.gtmContainerId,
   autoOpenWhatsApp: true,
   debug: !!cfg.showPlaceholders
 };

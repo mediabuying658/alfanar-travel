@@ -276,11 +276,26 @@ export function layout(ctx, page, body) {
   const ld = page.jsonld ? page.jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n') : '';
   const hp = page.heroPreload && fs.existsSync(path.join(ctx.root, 'public/assets/img', page.heroPreload + '-800.avif'));
   const preloadHero = hp ? `<link rel="preload" as="image" type="image/avif" imagesrcset="${ctx.asset('img/' + page.heroPreload + '-800.avif')} 800w, ${ctx.asset('img/' + page.heroPreload + '-1600.avif')} 1600w" imagesizes="(max-width: 1000px) 100vw, 50vw" fetchpriority="high">` : '';
+  // Google Tag Manager: official snippet, high in <head>, with Consent Mode defaults set before the container loads.
+  const gtmId = /^GTM-[A-Z0-9]+$/.test(cfg.integrations.gtmContainerId || '') ? cfg.integrations.gtmContainerId : '';
+  const gtmHead = gtmId ? `<!-- Google Tag Manager -->
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted',functionality_storage:'granted',security_storage:'granted'});window.__afGtm=true;
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','${gtmId}');</script>
+<!-- End Google Tag Manager -->` : '';
+  const gtmBody = gtmId ? `<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->` : '';
   return `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${gtmHead}
 <title>${esc(page.title)}</title>
 <meta name="description" content="${esc(page.description)}">
 <link rel="canonical" href="${esc(canonical)}">
@@ -322,6 +337,7 @@ ${page.form ? `<script src="${ctx.asset('js/controls.js')}" defer></script>
 ${ld}
 </head>
 <body data-service="${page.service || 'home'}">
+${gtmBody}
 <a class="skip-link" href="${page.form ? '#booking' : '#main'}">${page.form ? 'انتقل إلى نموذج الطلب' : 'انتقل إلى المحتوى'}</a>
 ${header(ctx, page)}
 <main id="main">
