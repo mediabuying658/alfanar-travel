@@ -97,6 +97,12 @@ export function field(form, d) {
   const dis = d.showWhen ? ' disabled' : '';
   switch (d.type) {
     case 'text': {
+      if (d.list) {
+        // Fixed list of cities/countries → a real dropdown: empty option on top (default), then every choice
+        const sd = { ...d, type: 'select' };
+        const opts = `<option value="" selected></option>` + d.list.map((o) => `<option value="${esc(o)}">${esc(o)}</option>`).join('');
+        return wrap(form, sd, `<select class="select" id="${id}" name="${d.name}"${reqAttr(d)} ${describedBy(form, d)} data-allow-empty${d.placeholder ? ` data-placeholder="${esc(d.placeholder)}"` : ''}${dis}>${opts}</select>`);
+      }
       const list = d.list ? `<datalist id="${id}-dl">${d.list.map((o) => `<option value="${esc(o)}">`).join('')}</datalist>` : '';
       const input = `<input class="input${d.icon ? ' input--icon' : ''}" type="text" id="${id}" name="${d.name}"${reqAttr(d)} ${describedBy(form, d)}${d.placeholder ? ` placeholder="${esc(d.placeholder)}"` : ''}${d.value ? ` value="${esc(d.value)}"` : ''}${d.list ? ` list="${id}-dl"` : ''} autocomplete="${d.autocomplete || 'off'}" maxlength="${d.maxlength || 120}"${dis}>`;
       return wrap(form, d, d.list || d.icon ? `<div class="ac">${d.icon ? `<span class="ac__icon">${I[d.icon]}</span>` : ''}${input}${list}</div>` : input);

@@ -692,6 +692,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .dd__opt[aria-selected="true"] { font-weight: 700; color: var(--blue); }
 .dd__tick { width: 18px; height: 18px; flex: none; opacity: 0; transform: scale(.6); transition: opacity .2s, transform .2s var(--ease); color: var(--blue); }
 .dd__opt[aria-selected="true"] .dd__tick { opacity: 1; transform: none; }
+.dd__opt--empty { min-height: 40px; }
+.dd__opt--empty .dd__tick { display: none; }
 .dd__opt--ac { justify-content: flex-start; }
 .dd__opt--ac svg { width: 18px; height: 18px; flex: none; color: var(--muted); }
 .dd__opt--ac.is-active svg { color: var(--blue); }

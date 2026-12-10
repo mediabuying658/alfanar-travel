@@ -79,14 +79,16 @@
     if (sel.getAttribute('aria-describedby')) btn.setAttribute('aria-describedby', sel.getAttribute('aria-describedby'));
 
     var opts = Array.prototype.slice.call(sel.options);
-    var placeholderText = opts.length && opts[0].value === '' ? opts[0].textContent : '';
-    var items = opts.filter(function (o) { return o.value !== ''; }).map(function (o, i) {
+    var allowEmpty = sel.hasAttribute('data-allow-empty');
+    var placeholderText = sel.getAttribute('data-placeholder') || (opts.length && opts[0].value === '' ? opts[0].textContent : '');
+    var items = opts.filter(function (o) { return allowEmpty || o.value !== ''; }).map(function (o, i) {
       var li = document.createElement('li');
       li.id = id + '-opt-' + i;
-      li.className = 'dd__opt';
+      li.className = 'dd__opt' + (o.value === '' ? ' dd__opt--empty' : '');
       li.setAttribute('role', 'option');
       li.dataset.value = o.value;
-      li.innerHTML = '<span>' + o.textContent + '</span>' + tick;
+      if (o.value === '') li.setAttribute('aria-label', 'بدون اختيار');
+      li.innerHTML = '<span>' + (o.textContent || '&nbsp;') + '</span>' + tick;
       list.appendChild(li);
       return li;
     });

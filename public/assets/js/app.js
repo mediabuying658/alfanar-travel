@@ -229,14 +229,16 @@
       target.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
       // focus the next empty required field so the visitor continues the request
       setTimeout(function () {
-        var next = Array.prototype.slice.call(form.querySelectorAll('.field[data-required]:not([hidden]) input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled])')).filter(function (i) { return !i.value; })[0];
-        (next || el).focus({ preventScroll: true });
+        var next = Array.prototype.slice.call(form.querySelectorAll('.field[data-required]:not([hidden]) input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([disabled]), .field[data-required]:not([hidden]) select:not([disabled])')).filter(function (i) { return !i.value; })[0];
+        var tgt = next || el;
+        var ddb = tgt && tgt.tagName === 'SELECT' && tgt.closest('.dd') ? tgt.closest('.dd').querySelector('.dd__btn') : null;
+        (ddb || tgt).focus({ preventScroll: true });
       }, smooth ? 500 : 0);
     });
-    // keep card state in sync if the visitor types a different destination
-    document.addEventListener('input', function (e) {
-      if (e.target.name !== 'destination' || !e.isTrusted) return;
-      markSelected(e.target.value.trim());
+    // keep card state in sync if the visitor picks a different destination from the dropdown
+    document.addEventListener('change', function (e) {
+      if (e.target.name !== 'destination') return;
+      markSelected(String(e.target.value || '').trim());
     });
   }
 
